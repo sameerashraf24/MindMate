@@ -1,4 +1,9 @@
-function App() {
+import { Route, Routes, useNavigate } from 'react-router-dom'
+import Login from './pages/Login'
+
+function LandingPage() {
+  const navigate = useNavigate()
+
   return (
     <>
       <header className="topbar">
@@ -18,7 +23,11 @@ function App() {
             daily challenges.
           </p>
 
-          <button type="button" className="primary-button">
+          <button
+            type="button"
+            className="primary-button"
+            onClick={() => navigate('/login')}
+          >
             Get Started
           </button>
 
@@ -29,6 +38,15 @@ function App() {
         </section>
       </main>
     </>
+  )
+}
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/login" element={<Login />} />
+    </Routes>
   )
 }
 
