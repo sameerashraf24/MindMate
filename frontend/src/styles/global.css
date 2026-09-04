@@ -3,7 +3,7 @@
   line-height: 1.5;
   font-weight: 400;
   color: #1f2937;
-  background: #f3f7fb;
+  background: #f4f7fb;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -14,6 +14,10 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 html, body, #root {
   margin: 0;
   min-height: 100%;
@@ -22,62 +26,84 @@ html, body, #root {
 
 body {
   min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: linear-gradient(135deg, #eef6ff 0%, #f8f5ff 100%);
+  background: #f3f7fb;
+  color: #1f2937;
 }
 
 button {
   font: inherit;
 }
 
+#root {
+  min-height: 100vh;
+}
+
+.topbar {
+  width: 100%;
+  padding: 20px 32px 0;
+}
+
+.brand {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 14px 18px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #1d3557;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
 .page-shell {
   width: 100%;
-  min-height: 100vh;
+  min-height: calc(100vh - 88px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 32px;
+  padding: 24px 20px 48px;
 }
 
 .hero-card {
-  width: min(100%, 760px);
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  width: min(100%, 860px);
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(148, 163, 184, 0.18);
   border-radius: 28px;
-  padding: 48px 40px;
-  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.08);
+  padding: clamp(2rem, 4vw, 4rem);
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
   text-align: center;
 }
 
 .eyebrow {
-  margin: 0 0 12px;
+  margin: 0 0 16px;
   font-size: 0.75rem;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: #5b7cfa;
 }
 
 h1 {
   margin: 0;
-  font-size: clamp(2.5rem, 5vw, 4rem);
-  color: #162033;
+  font-size: clamp(2.7rem, 6vw, 5rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  color: #172033;
 }
 
 .tagline {
-  margin: 16px 0 12px;
-  font-size: 1.2rem;
+  margin: 18px 0 14px;
+  font-size: clamp(1rem, 2vw, 1.35rem);
   font-weight: 600;
   color: #3d4c6d;
 }
 
 .description {
+  max-width: 620px;
   margin: 0 auto;
-  max-width: 560px;
-  font-size: 1.05rem;
+  font-size: clamp(1rem, 1.8vw, 1.1rem);
   color: #475569;
 }
 
@@ -85,26 +111,65 @@ h1 {
   margin-top: 28px;
   border: none;
   border-radius: 999px;
-  background: linear-gradient(135deg, #7c9cff 0%, #5b7cfa 100%);
-  color: white;
-  padding: 14px 28px;
+  background: #5c7cfa;
+  color: #ffffff;
+  padding: 0.9rem 1.75rem;
+  font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 12px 24px rgba(91, 124, 250, 0.25);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 12px 24px rgba(92, 124, 250, 0.25);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
 .primary-button:hover {
+  background: #4f70f2;
   transform: translateY(-1px);
-  box-shadow: 0 16px 28px rgba(91, 124, 250, 0.3);
+  box-shadow: 0 16px 28px rgba(92, 124, 250, 0.32);
 }
 
-@media (max-width: 640px) {
-  .hero-card {
-    padding: 36px 24px;
+.primary-button:focus-visible {
+  outline: 3px solid rgba(92, 124, 250, 0.35);
+  outline-offset: 3px;
+}
+
+.supporting-note {
+  margin: 26px auto 0;
+  max-width: 560px;
+  font-size: 0.92rem;
+  color: #64748b;
+}
+
+@media (max-width: 768px) {
+  .topbar {
+    padding-top: 16px;
   }
 
-  .description {
-    font-size: 1rem;
+  .brand {
+    text-align: center;
+  }
+
+  .page-shell {
+    padding-top: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .topbar {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .brand {
+    padding: 12px 14px;
+    font-size: 1.05rem;
+  }
+
+  .hero-card {
+    padding: 1.5rem 1.1rem;
+    border-radius: 22px;
+  }
+
+  .primary-button {
+    width: 100%;
   }
 }

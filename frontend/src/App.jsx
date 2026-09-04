@@ -1,19 +1,34 @@
 function App() {
   return (
-    <main className="page-shell">
-      <section className="hero-card">
-        <p className="eyebrow">Student mental wellness support</p>
-        <h1>MindMate</h1>
-        <p className="tagline">Listen • Understand • Support • Empower</p>
-        <p className="description">
-          A calm and supportive space for students to reflect, recharge, and access
-          wellness guidance when they need it most.
-        </p>
-        <button type="button" className="primary-button">
-          Get Started
-        </button>
-      </section>
-    </main>
+    <>
+      <header className="topbar">
+        <div className="brand" aria-label="MindMate home">
+          MindMate
+        </div>
+      </header>
+
+      <main className="page-shell">
+        <section className="hero-card" aria-labelledby="mindmate-title">
+          <p className="eyebrow">Student Mental Wellness Support</p>
+          <h1 id="mindmate-title">MindMate</h1>
+          <p className="tagline">Listen • Understand • Support • Empower</p>
+          <p className="description">
+            MindMate provides a supportive digital space for students to access
+            wellness guidance, emotional support, and a calmer way to reflect on
+            daily challenges.
+          </p>
+
+          <button type="button" className="primary-button">
+            Get Started
+          </button>
+
+          <p className="supporting-note">
+            A supportive space for students — not a replacement for professional
+            care.
+          </p>
+        </section>
+      </main>
+    </>
   )
 }
 
