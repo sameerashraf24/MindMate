@@ -70,9 +70,13 @@ function Login() {
 
         <p className="signup-prompt">
           Don&apos;t have an account?{' '}
-          <a href="#" className="text-link" onClick={(event) => event.preventDefault()}>
+          <button
+            type="button"
+            className="text-link inline-text-button"
+            onClick={() => navigate('/register')}
+          >
             Create an account
-          </a>
+          </button>
         </p>
 
         <button type="button" className="secondary-link" onClick={() => navigate('/')}>
