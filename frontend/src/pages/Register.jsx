@@ -1,13 +1,51 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { registerUser } from '../services/auth'
 
 function Register() {
   const navigate = useNavigate()
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+  const [fullName, setFullName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
+    if (loading) return
+    setError('')
+    setSuccess('')
+
+    if (password !== confirmPassword) {
+      setError('Passwords do not match. Please confirm your password.')
+      return
+    }
+
+    setLoading(true)
+    try {
+      await registerUser(email, password)
+      setSuccess('Account created successfully. Redirecting to login...')
+      setTimeout(() => navigate('/login'), 1200)
+    } catch (err) {
+      const code = err?.code || ''
+      let message = 'Registration failed. Please try again.'
+      if (code === 'auth/email-already-in-use') {
+        message = 'An account with this email already exists. Try logging in.'
+      } else if (code === 'auth/invalid-email') {
+        message = 'Please enter a valid email address.'
+      } else if (code === 'auth/weak-password') {
+        message = 'Password is too weak. Use at least 6 characters.'
+      } else if (code === 'auth/network-request-failed') {
+        message = 'Network error. Check your connection and try again.'
+      }
+      setError(message)
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -24,6 +62,16 @@ function Register() {
         </div>
 
         <form className="login-form" onSubmit={handleSubmit}>
+          {error && (
+            <p className="form-message" role="alert" style={{ color: '#b00020' }}>
+              {error}
+            </p>
+          )}
+          {success && (
+            <p className="form-message" role="status" style={{ color: '#0b7a3d' }}>
+              {success}
+            </p>
+          )}
           <div className="input-group">
             <label htmlFor="fullName">Full Name</label>
             <input
@@ -33,6 +81,8 @@ function Register() {
               placeholder="Enter your full name"
               autoComplete="name"
               required
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
             />
           </div>
 
@@ -45,6 +95,8 @@ function Register() {
               placeholder="Enter your email address"
               autoComplete="email"
               required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
             />
           </div>
 
@@ -67,6 +119,8 @@ function Register() {
               placeholder="Create a password"
               autoComplete="new-password"
               required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
             />
           </div>
 
@@ -89,11 +143,18 @@ function Register() {
               placeholder="Confirm your password"
               autoComplete="new-password"
               required
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
             />
           </div>
 
-          <button type="submit" className="primary-button login-button">
-            Create Account
+          <button
+            type="submit"
+            className="primary-button login-button"
+            disabled={loading}
+            aria-busy={loading}
+          >
+            {loading ? 'Creating...' : 'Create Account'}
           </button>
         </form>
 
