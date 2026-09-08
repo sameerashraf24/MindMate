@@ -2,6 +2,7 @@ import { Route, Routes, useNavigate } from 'react-router-dom'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import Dashboard from './pages/Dashboard'
+import Chat from './pages/Chat'
 
 function LandingPage() {
   const navigate = useNavigate()
@@ -17,8 +18,13 @@ function LandingPage() {
       <main className="page-shell">
         <section className="hero-card" aria-labelledby="mindmate-title">
           <p className="eyebrow">Student Mental Wellness Support</p>
+
           <h1 id="mindmate-title">MindMate</h1>
-          <p className="tagline">Listen • Understand • Support • Empower</p>
+
+          <p className="tagline">
+            Listen • Understand • Support • Empower
+          </p>
+
           <p className="description">
             MindMate provides a supportive digital space for students to access
             wellness guidance, emotional support, and a calmer way to reflect on
@@ -34,8 +40,8 @@ function LandingPage() {
           </button>
 
           <p className="supporting-note">
-            A supportive space for students — not a replacement for professional
-            care.
+            A supportive space for students — not a replacement for
+            professional care.
           </p>
         </section>
       </main>
@@ -47,9 +53,14 @@ function App() {
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
+
       <Route path="/login" element={<Login />} />
+
       <Route path="/register" element={<Register />} />
+
       <Route path="/dashboard" element={<Dashboard />} />
+
+      <Route path="/chat" element={<Chat />} />
     </Routes>
   )
 }
