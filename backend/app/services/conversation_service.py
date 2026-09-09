@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from backend.app.core.firestore import get_firestore_client
+from app.core.firestore import get_firestore_client
 
 
 def get_or_create_conversation(

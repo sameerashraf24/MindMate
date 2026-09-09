@@ -1,17 +1,17 @@
 from fastapi import APIRouter, Depends, HTTPException
 
-from backend.app.schemas.chat import ChatRequest, ChatResponse
-from backend.app.core.auth import verify_firebase_token
+from app.schemas.chat import ChatRequest, ChatResponse
+from app.core.auth import verify_firebase_token
 
-from backend.app.services.intent_service import detect_intent
-from backend.app.services.emotion_service import detect_emotion
-from backend.app.services.risk_service import assess_risk
-from backend.app.services.response_policy import get_response_policy
-from backend.app.services.context_service import build_context
-from backend.app.services.gemini_service import generate_response
-from backend.app.services.safety_filter import apply_safety_filter
+from app.services.intent_service import detect_intent
+from app.services.emotion_service import detect_emotion
+from app.services.risk_service import assess_risk
+from app.services.response_policy import get_response_policy
+from app.services.context_service import build_context
+from app.services.gemini_service import generate_response
+from app.services.safety_filter import apply_safety_filter
 
-from backend.app.services.conversation_service import (
+from app.services.conversation_service import (
     get_or_create_conversation,
     save_message,
     get_recent_messages,
@@ -19,7 +19,7 @@ from backend.app.services.conversation_service import (
     get_conversation_messages,
 )
 
-from backend.app.services.preferences_service import (
+from app.services.preferences_service import (
     get_user_preferences,
 )
 

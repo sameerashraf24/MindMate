@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
-from backend.app.core.auth import verify_firebase_token
-from backend.app.services.preferences_service import (
+from app.core.auth import verify_firebase_token
+from app.services.preferences_service import (
     get_user_preferences,
     save_user_preferences,
 )

@@ -2,7 +2,7 @@ from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from firebase_admin import auth
 
-from backend.app.core.firebase import initialize_firebase
+from app.core.firebase import initialize_firebase
 
 
 security = HTTPBearer(

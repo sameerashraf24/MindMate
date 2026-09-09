@@ -1,6 +1,6 @@
 from firebase_admin import firestore
 
-from backend.app.core.firestore import get_firestore_client
+from app.core.firestore import get_firestore_client
 
 
 def create_user_profile(
