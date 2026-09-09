@@ -9,3 +9,7 @@ class ChatRequest(BaseModel):
 class ChatResponse(BaseModel):
     response: str
     conversationId: str | None = None
+    intent: str
+    emotion: str
+    emotionConfidence: float
+    riskLevel: str
