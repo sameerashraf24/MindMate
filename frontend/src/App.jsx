@@ -1,8 +1,9 @@
 import { Route, Routes, useNavigate } from 'react-router-dom'
-import Login from './pages/Login'
-import Register from './pages/Register'
-import Dashboard from './pages/Dashboard'
 import Chat from './pages/Chat'
+import Dashboard from './pages/Dashboard'
+import Login from './pages/Login'
+import Preferences from './pages/Preferences'
+import Register from './pages/Register'
 
 function LandingPage() {
   const navigate = useNavigate()
@@ -61,6 +62,8 @@ function App() {
       <Route path="/dashboard" element={<Dashboard />} />
 
       <Route path="/chat" element={<Chat />} />
+
+      <Route path="/preferences" element={<Preferences />} />
     </Routes>
   )
 }
