@@ -5,6 +5,7 @@ from backend.app.services.intent_service import detect_intent
 from backend.app.services.emotion_service import detect_emotion
 from backend.app.services.risk_service import assess_risk
 from backend.app.services.response_policy import get_response_policy
+from backend.app.services.context_service import build_context
 from backend.app.services.gemini_service import generate_response
 from backend.app.services.safety_filter import apply_safety_filter
 
@@ -37,20 +38,28 @@ def chat(request: ChatRequest):
         risk_result["riskLevel"]
     )
 
-    # Step 5: Handle HIGH-risk messages without Gemini
+    # Step 5: Build conversation context
+    context = build_context(
+        current_message=request.message,
+        conversation_history=request.conversationHistory,
+        user_preferences=request.userPreferences,
+    )
+
+    # Step 6: Handle HIGH-risk messages without Gemini
     if not response_policy["allow_generative_response"]:
         response_text = CRISIS_RESPONSE
 
-    # Step 6: Generate Gemini response for LOW/MODERATE risk
+    # Step 7: Generate Gemini response using context
     else:
         generated_response = generate_response(
             message=request.message,
             intent=intent,
             emotion=emotion_result["emotion"],
             risk_level=risk_result["riskLevel"],
+            context=context,
         )
 
-        # Step 7: Validate Gemini output
+        # Step 8: Validate Gemini output
         response_text = apply_safety_filter(
             generated_response
         )
