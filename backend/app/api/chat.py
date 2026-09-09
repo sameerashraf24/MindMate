@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from backend.app.schemas.chat import ChatRequest, ChatResponse
 from backend.app.core.auth import verify_firebase_token
+
 from backend.app.services.intent_service import detect_intent
 from backend.app.services.emotion_service import detect_emotion
 from backend.app.services.risk_service import assess_risk
@@ -9,6 +10,7 @@ from backend.app.services.response_policy import get_response_policy
 from backend.app.services.context_service import build_context
 from backend.app.services.gemini_service import generate_response
 from backend.app.services.safety_filter import apply_safety_filter
+
 from backend.app.services.conversation_service import (
     get_or_create_conversation,
     save_message,
@@ -17,8 +19,15 @@ from backend.app.services.conversation_service import (
     get_conversation_messages,
 )
 
+from backend.app.services.preferences_service import (
+    get_user_preferences,
+)
 
-router = APIRouter(prefix="/chat", tags=["Chat"])
+
+router = APIRouter(
+    prefix="/chat",
+    tags=["Chat"],
+)
 
 
 CRISIS_RESPONSE = (
@@ -77,14 +86,31 @@ def chat(
         risk_result["riskLevel"]
     )
 
-    # Step 7: Build context using Firestore history
+    # Step 7: Load authenticated user's preferences from Firestore
+    try:
+        user_preferences = get_user_preferences(
+            user_id=user_id,
+        )
+    except Exception as exc:
+        print(
+            f"PREFERENCES CHAT ERROR: "
+            f"{type(exc).__name__}: {exc}",
+            flush=True,
+        )
+
+        # If preferences cannot be loaded,
+        # continue with an empty preference set.
+        user_preferences = {}
+
+    # Step 8: Build context using conversation history
+    # and authenticated user's preferences
     context = build_context(
         current_message=request.message,
         conversation_history=previous_messages,
-        user_preferences={},
+        user_preferences=user_preferences,
     )
 
-    # Step 8: Save user's message
+    # Step 9: Save user's message
     save_message(
         user_id=user_id,
         conversation_id=conversation_id,
@@ -96,11 +122,11 @@ def chat(
         risk_level=risk_result["riskLevel"],
     )
 
-    # Step 9: Handle HIGH-risk messages without Gemini
+    # Step 10: Handle HIGH-risk messages without Gemini
     if not response_policy["allow_generative_response"]:
         response_text = CRISIS_RESPONSE
 
-    # Step 10: Generate Gemini response
+    # Step 11: Generate Gemini response
     else:
         generated_response = generate_response(
             message=request.message,
@@ -110,12 +136,12 @@ def chat(
             context=context,
         )
 
-        # Step 11: Validate Gemini output
+        # Step 12: Validate Gemini output
         response_text = apply_safety_filter(
             generated_response
         )
 
-    # Step 12: Save MindMate's response
+    # Step 13: Save MindMate's response
     save_message(
         user_id=user_id,
         conversation_id=conversation_id,
@@ -127,7 +153,7 @@ def chat(
         risk_level=risk_result["riskLevel"],
     )
 
-    # Step 13: Return response
+    # Step 14: Return response
     return {
         "response": response_text,
         "conversationId": conversation_id,
