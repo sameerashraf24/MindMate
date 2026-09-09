@@ -1,6 +1,7 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
 from backend.app.schemas.chat import ChatRequest, ChatResponse
+from backend.app.core.auth import verify_firebase_token
 from backend.app.services.intent_service import detect_intent
 from backend.app.services.emotion_service import detect_emotion
 from backend.app.services.risk_service import assess_risk
@@ -23,7 +24,12 @@ CRISIS_RESPONSE = (
 
 
 @router.post("/", response_model=ChatResponse)
-def chat(request: ChatRequest):
+def chat(
+    request: ChatRequest,
+    decoded_token: dict = Depends(verify_firebase_token),
+):
+    user_id = decoded_token["uid"]
+
     # Step 1: Detect intent
     intent = detect_intent(request.message)
 

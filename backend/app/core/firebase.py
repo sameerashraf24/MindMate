@@ -1,6 +1,16 @@
-import firebase_admin
-from firebase_admin import credentials
 import os
+from pathlib import Path
+
+import firebase_admin
+from dotenv import load_dotenv
+from firebase_admin import credentials
+
+
+# Load backend/.env explicitly
+BASE_DIR = Path(__file__).resolve().parents[2]
+ENV_FILE = BASE_DIR / ".env"
+
+load_dotenv(dotenv_path=ENV_FILE, override=True)
 
 
 def initialize_firebase():
