@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from backend.app.core.firestore import get_firestore_client
+from app.core.firestore import get_firestore_client
 
 
 def get_user_preferences(user_id: str) -> dict:

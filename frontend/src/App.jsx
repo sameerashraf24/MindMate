@@ -3,6 +3,7 @@ import Chat from './pages/Chat'
 import Dashboard from './pages/Dashboard'
 import Login from './pages/Login'
 import Preferences from './pages/Preferences'
+import Recommendations from './pages/Recommendations'
 import Register from './pages/Register'
 
 function LandingPage() {
@@ -64,6 +65,11 @@ function App() {
       <Route path="/chat" element={<Chat />} />
 
       <Route path="/preferences" element={<Preferences />} />
+
+      <Route
+        path="/recommendations"
+        element={<Recommendations />}
+      />
     </Routes>
   )
 }

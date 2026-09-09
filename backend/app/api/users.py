@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
-from backend.app.core.auth import verify_firebase_token
-from backend.app.services.user_service import create_user_profile
+from app.core.auth import verify_firebase_token
+from app.services.user_service import create_user_profile
 
 
 router = APIRouter(prefix="/users", tags=["Users"])

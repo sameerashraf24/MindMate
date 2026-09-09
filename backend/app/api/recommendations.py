@@ -1,11 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
-from backend.app.core.auth import verify_firebase_token
-from backend.app.services.preferences_service import (
+from app.core.auth import verify_firebase_token
+from app.services.preferences_service import (
     get_user_preferences,
 )
-from backend.app.services.recommendation_service import (
+from app.services.recommendation_service import (
     generate_recommendations,
 )
 
@@ -22,15 +22,22 @@ class RecommendationRequest(BaseModel):
     riskLevel: str
 
 
-@router.post("/")
+@router.get("/")
 def get_recommendations(
-    request: RecommendationRequest,
     decoded_token: dict = Depends(verify_firebase_token),
+    request: RecommendationRequest | None = None,
 ):
     """
     Generate personalized recommendations for
     the authenticated user.
     """
+
+    if request is None:
+        request = RecommendationRequest(
+            intent="General conversation",
+            emotion="Neutral",
+            riskLevel="LOW",
+        )
 
     user_id = decoded_token["uid"]
 

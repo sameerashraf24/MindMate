@@ -1,10 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.app.api.users import router as users_router
-from backend.app.api.chat import router as chat_router
-from backend.app.api.preferences import router as preferences_router
-from backend.app.api.recommendations import (
+from app.api.users import router as users_router
+from app.api.chat import router as chat_router
+from app.api.preferences import router as preferences_router
+from app.api.recommendations import (
     router as recommendations_router,
 )
 
