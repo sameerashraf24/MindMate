@@ -5,6 +5,7 @@ import Login from './pages/Login'
 import Preferences from './pages/Preferences'
 import Recommendations from './pages/Recommendations'
 import Register from './pages/Register'
+import Resources from './pages/Resources'
 
 function LandingPage() {
   const navigate = useNavigate()
@@ -65,6 +66,11 @@ function App() {
       <Route path="/chat" element={<Chat />} />
 
       <Route path="/preferences" element={<Preferences />} />
+
+      <Route
+        path="/resources"
+        element={<Resources />}
+      />
 
       <Route
         path="/recommendations"
