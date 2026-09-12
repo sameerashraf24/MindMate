@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 
 import { getCurrentUserToken } from '../services/auth'
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
+
 const FILTERS = [
   'All',
   'Study & Academic Stress',
@@ -40,7 +42,7 @@ function Resources() {
         }
 
         const response = await fetch(
-          'http://127.0.0.1:8000/resources/',
+          `${API_BASE_URL}/resources/`,
           {
             method: 'GET',
             headers: {

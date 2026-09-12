@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 
 import { getCurrentUserToken } from '../services/auth'
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
+
 function Recommendations() {
   const navigate = useNavigate()
 
@@ -33,7 +35,7 @@ function Recommendations() {
       }
 
       const response = await fetch(
-        'http://127.0.0.1:8000/recommendations/',
+        `${API_BASE_URL}/recommendations/`,
         {
           method: 'GET',
           headers: {

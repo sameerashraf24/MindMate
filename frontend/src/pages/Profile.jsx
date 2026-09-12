@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 
 import { getCurrentUserToken } from '../services/auth'
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
+
 function Profile() {
   const navigate = useNavigate()
 
@@ -48,7 +50,7 @@ function Profile() {
       }
 
       const response = await fetch(
-        'http://127.0.0.1:8000/users/profile',
+        `${API_BASE_URL}/users/profile`,
         {
           method: 'GET',
           headers: {
@@ -88,7 +90,7 @@ function Profile() {
       }
 
       const response = await fetch(
-        'http://127.0.0.1:8000/consent/',
+        `${API_BASE_URL}/consent/`,
         {
           method: 'GET',
           headers: {
@@ -131,7 +133,7 @@ function Profile() {
       }
 
       const response = await fetch(
-        'http://127.0.0.1:8000/consent/',
+        `${API_BASE_URL}/consent/`,
         {
           method: 'POST',
           headers: {

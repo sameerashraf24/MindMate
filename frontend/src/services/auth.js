@@ -1,13 +1,14 @@
 import {
-    createUserWithEmailAndPassword,
-    GoogleAuthProvider,
-    sendPasswordResetEmail,
-    signInWithEmailAndPassword,
-    signInWithPopup,
+  createUserWithEmailAndPassword,
+  GoogleAuthProvider,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signInWithPopup,
 } from 'firebase/auth'
 
 import { auth } from './firebase'
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
 
 export function registerUser(email, password) {
   return createUserWithEmailAndPassword(
@@ -46,7 +47,7 @@ export async function ensureGoogleUserProfile(user) {
   const token = await user.getIdToken()
 
   const profileResponse = await fetch(
-    'http://127.0.0.1:8000/users/profile',
+    `${API_BASE_URL}/users/profile`,
     {
       method: 'GET',
       headers: {
@@ -64,7 +65,7 @@ export async function ensureGoogleUserProfile(user) {
   }
 
   const createResponse = await fetch(
-    'http://127.0.0.1:8000/users/profile',
+    `${API_BASE_URL}/users/profile`,
     {
       method: 'POST',
       headers: {

@@ -5,6 +5,8 @@ import { useNavigate } from 'react-router-dom'
 import { getCurrentUserToken } from '../services/auth'
 import { auth } from '../services/firebase'
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
+
 function Chat() {
   const navigate = useNavigate()
 
@@ -28,7 +30,7 @@ function Chat() {
         const token = await getCurrentUserToken()
 
         const response = await fetch(
-          'http://127.0.0.1:8000/chat/conversations',
+          `${API_BASE_URL}/chat/conversations`,
           {
             method: 'GET',
             headers: {
@@ -82,7 +84,7 @@ function Chat() {
       const token = await getCurrentUserToken()
 
       const response = await fetch(
-        `http://127.0.0.1:8000/chat/conversations/${selectedConversationId}/messages`,
+        `${API_BASE_URL}/chat/conversations/${selectedConversationId}/messages`,
         {
           method: 'GET',
           headers: {
@@ -151,7 +153,7 @@ function Chat() {
       const token = await getCurrentUserToken()
 
       const response = await fetch(
-        'http://127.0.0.1:8000/chat/',
+        `${API_BASE_URL}/chat/`,
         {
           method: 'POST',
           headers: {
@@ -195,7 +197,7 @@ function Chat() {
 
       // Refresh conversation list
       const conversationsResponse = await fetch(
-        'http://127.0.0.1:8000/chat/conversations',
+        `${API_BASE_URL}/chat/conversations`,
         {
           method: 'GET',
           headers: {
@@ -378,7 +380,7 @@ function Chat() {
       const token = await getCurrentUserToken()
 
       const response = await fetch(
-        `http://127.0.0.1:8000/chat/conversations/${conversationToDeleteId}`,
+        `${API_BASE_URL}/chat/conversations/${conversationToDeleteId}`,
         {
           method: 'DELETE',
           headers: {

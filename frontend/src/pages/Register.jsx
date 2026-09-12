@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { registerUser } from '../services/auth'
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
+
 function Register() {
   const navigate = useNavigate()
 
@@ -41,7 +43,7 @@ function Register() {
       const idToken = await user.getIdToken()
 
       // Send profile information to FastAPI backend
-      const response = await fetch('http://127.0.0.1:8000/users/profile', {
+      const response = await fetch(`${API_BASE_URL}/users/profile`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
