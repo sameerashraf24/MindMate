@@ -5,6 +5,7 @@ from app.api.users import router as users_router
 from app.api.chat import router as chat_router
 from app.api.preferences import router as preferences_router
 from app.api.resources import router as resources_router
+from app.api.consent import router as consent_router
 from app.api.recommendations import (
     router as recommendations_router,
 )
@@ -35,6 +36,7 @@ app.include_router(users_router)
 app.include_router(chat_router)
 app.include_router(preferences_router)
 app.include_router(resources_router)
+app.include_router(consent_router)
 app.include_router(recommendations_router)
 
 
