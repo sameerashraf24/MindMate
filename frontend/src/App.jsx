@@ -3,6 +3,7 @@ import Chat from './pages/Chat'
 import Dashboard from './pages/Dashboard'
 import Login from './pages/Login'
 import Preferences from './pages/Preferences'
+import Profile from './pages/Profile'
 import Recommendations from './pages/Recommendations'
 import Register from './pages/Register'
 import Resources from './pages/Resources'
@@ -76,6 +77,8 @@ function App() {
         path="/recommendations"
         element={<Recommendations />}
       />
+
+      <Route path="/profile" element={<Profile />} />
     </Routes>
   )
 }
