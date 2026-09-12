@@ -282,3 +282,46 @@ def get_conversation_messages(
     )
 
     return messages
+
+
+def delete_conversation(user_id: str, conversation_id: str) -> bool:
+    """
+    Delete a conversation and all of its messages after verifying ownership.
+    Returns True if deleted, otherwise False.
+    """
+
+    db = get_firestore_client()
+
+    conversation_ref = (
+        db.collection("conversations")
+        .document(conversation_id)
+    )
+
+    conversation_doc = conversation_ref.get()
+
+    if not conversation_doc.exists:
+        return False
+
+    conversation_data = conversation_doc.to_dict()
+
+    if conversation_data.get("userId") != user_id:
+        return False
+
+    message_docs = (
+        db.collection("messages")
+        .where(
+            "conversationId",
+            "==",
+            conversation_id,
+        )
+        .stream()
+    )
+
+    for message_doc in message_docs:
+        db.collection("messages").document(
+            message_doc.id
+        ).delete()
+
+    conversation_ref.delete()
+
+    return True

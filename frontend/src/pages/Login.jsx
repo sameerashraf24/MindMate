@@ -1,6 +1,11 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { loginUser } from '../services/auth'
+import {
+    continueWithGoogle,
+    ensureGoogleUserProfile,
+    loginUser,
+    resetPassword,
+} from '../services/auth'
 
 function Login() {
   const navigate = useNavigate()
@@ -9,6 +14,7 @@ function Login() {
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -16,6 +22,7 @@ function Login() {
     if (loading) return
 
     setError('')
+    setSuccess('')
     setLoading(true)
 
     try {
@@ -37,6 +44,71 @@ function Login() {
         message = 'Too many login attempts. Please try again later.'
       } else if (code === 'auth/network-request-failed') {
         message = 'Network error. Check your connection and try again.'
+      }
+
+      setError(message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleForgotPassword = async () => {
+    const trimmedEmail = email.trim()
+
+    if (!trimmedEmail) {
+      setSuccess('')
+      setError('Please enter your email address before requesting a password reset.')
+      return
+    }
+
+    try {
+      setError('')
+      setSuccess('')
+      await resetPassword(trimmedEmail)
+      setSuccess('Password reset email sent. Please check your inbox.')
+    } catch (err) {
+      const code = err?.code || ''
+      let message = 'Unable to send the password reset email. Please try again.'
+
+      if (code === 'auth/invalid-email') {
+        message = 'Please enter a valid email address.'
+      } else if (code === 'auth/user-not-found') {
+        message = 'No account found for that email address.'
+      } else if (code === 'auth/network-request-failed') {
+        message = 'Network error. Please check your connection and try again.'
+      }
+
+      setSuccess('')
+      setError(message)
+    }
+  }
+
+  const handleGoogleLogin = async () => {
+    try {
+      setError('')
+      setSuccess('')
+      setLoading(true)
+
+      const result = await continueWithGoogle()
+      const user = result?.user
+
+      if (user) {
+        await ensureGoogleUserProfile(user)
+      }
+
+      navigate('/dashboard')
+    } catch (err) {
+      const code = err?.code || ''
+      let message = 'Google sign-in could not be completed.'
+
+      if (code === 'auth/popup-closed-by-user') {
+        message = 'Google sign-in was cancelled.'
+      } else if (code === 'auth/account-exists-with-different-credential') {
+        message = 'This account already exists with a different sign-in method.'
+      } else if (code === 'auth/network-request-failed') {
+        message = 'Network error. Check your connection and try again.'
+      } else if (err?.message === 'Failed to create user profile.') {
+        message = 'Google account was created, but the profile could not be saved.'
       }
 
       setError(message)
@@ -70,6 +142,16 @@ function Login() {
               style={{ color: '#b00020' }}
             >
               {error}
+            </p>
+          )}
+
+          {success && (
+            <p
+              className="form-message"
+              role="status"
+              style={{ color: '#157347' }}
+            >
+              {success}
             </p>
           )}
 
@@ -117,7 +199,7 @@ function Login() {
             <button
               type="button"
               className="text-link"
-              onClick={() => setError('Password reset will be added next.')}
+              onClick={handleForgotPassword}
             >
               Forgot password?
             </button>
@@ -130,6 +212,42 @@ function Login() {
             aria-busy={loading}
           >
             {loading ? 'Signing in...' : 'Login'}
+          </button>
+
+          <div
+            className="form-row"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              margin: '12px 0 8px',
+            }}
+          >
+            <div
+              style={{
+                height: '1px',
+                flex: 1,
+                background: '#dbe4f0',
+              }}
+            />
+            <span style={{ color: '#64748b', fontSize: '0.85rem' }}>or</span>
+            <div
+              style={{
+                height: '1px',
+                flex: 1,
+                background: '#dbe4f0',
+              }}
+            />
+          </div>
+
+          <button
+            type="button"
+            className="secondary-link"
+            onClick={handleGoogleLogin}
+            disabled={loading}
+            style={{ width: '100%' }}
+          >
+            Continue with Google
           </button>
         </form>
 

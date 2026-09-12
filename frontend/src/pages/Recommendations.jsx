@@ -66,6 +66,32 @@ function Recommendations() {
     }
   }
 
+  function getRecommendationDestination(recommendation) {
+    const text = [
+      recommendation?.type,
+      recommendation?.title,
+      recommendation?.description,
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase()
+
+    if (
+      text.includes('study') ||
+      text.includes('anxiety') ||
+      text.includes('wellness') ||
+      text.includes('stress') ||
+      text.includes('social') ||
+      text.includes('support') ||
+      text.includes('crisis') ||
+      recommendation?.type === 'crisis'
+    ) {
+      return '/resources'
+    }
+
+    return '/chat'
+  }
+
   return (
     <main className="recommendations-page">
 
@@ -141,6 +167,38 @@ function Recommendations() {
                   <article
                     key={`${recommendation.title}-${index}`}
                     className="recommendation-card"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() =>
+                      navigate(
+                        getRecommendationDestination(recommendation)
+                      )
+                    }
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault()
+                        navigate(
+                          getRecommendationDestination(recommendation)
+                        )
+                      }
+                    }}
+                    onMouseEnter={(event) => {
+                      event.currentTarget.style.transform =
+                        'translateY(-2px)'
+                      event.currentTarget.style.boxShadow =
+                        '0 12px 24px rgba(15, 23, 42, 0.12)'
+                      event.currentTarget.style.cursor = 'pointer'
+                    }}
+                    onMouseLeave={(event) => {
+                      event.currentTarget.style.transform = 'none'
+                      event.currentTarget.style.boxShadow = 'none'
+                      event.currentTarget.style.cursor = 'default'
+                    }}
+                    style={{
+                      cursor: 'pointer',
+                      transition:
+                        'transform 0.2s ease, box-shadow 0.2s ease',
+                    }}
                   >
 
                     <div className="recommendation-icon">

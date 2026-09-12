@@ -17,7 +17,10 @@ from app.services.conversation_service import (
     get_recent_messages,
     get_user_conversations,
     get_conversation_messages,
+    delete_conversation,
 )
+
+from app.services.consent_service import get_user_consent
 
 from app.services.preferences_service import (
     get_user_preferences,
@@ -46,6 +49,14 @@ def chat(
 ):
     # Get authenticated Firebase user
     user_id = decoded_token["uid"]
+
+    # Check whether the user has AI Support Consent before allowing chat.
+    consent = get_user_consent(user_id)
+    if not consent.get("aiSupportConsent", False):
+        raise HTTPException(
+            status_code=403,
+            detail="AI Support Consent is required to use MindMate AI Chat.",
+        )
 
     # Step 1: Get or create the conversation
     try:
@@ -196,6 +207,31 @@ def get_conversations(
             detail="Unable to retrieve conversations.",
         )
 
+@router.delete("/conversations/{conversation_id}")
+def delete_conversation_route(
+    conversation_id: str,
+    decoded_token: dict = Depends(verify_firebase_token),
+):
+    """
+    Delete a conversation belonging to the authenticated user.
+    """
+
+    user_id = decoded_token["uid"]
+
+    deleted = delete_conversation(
+        user_id=user_id,
+        conversation_id=conversation_id,
+    )
+
+    if not deleted:
+        raise HTTPException(
+            status_code=404,
+            detail="Conversation not found.",
+        )
+
+    return {
+        "message": "Conversation deleted successfully.",
+    }
 
 @router.get("/conversations/{conversation_id}/messages")
 def get_messages(

@@ -1,7 +1,9 @@
+import { onAuthStateChanged } from 'firebase/auth'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { getCurrentUserToken } from '../services/auth'
+import { auth } from '../services/firebase'
 
 function Chat() {
   const navigate = useNavigate()
@@ -14,8 +16,12 @@ function Chat() {
   const [isLoadingConversations, setIsLoadingConversations] =
     useState(true)
   const [error, setError] = useState('')
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] =
+    useState(false)
 
-  // Load previous conversations when Chat page opens
+  // Load previous conversations when Chat page opens.
+  // Wait for Firebase auth to be ready so a hard refresh does not
+  // render the empty-state before the authenticated user is available.
   useEffect(() => {
     const loadConversations = async () => {
       try {
@@ -50,7 +56,17 @@ function Chat() {
       }
     }
 
-    loadConversations()
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        setConversations([])
+        setIsLoadingConversations(false)
+        return
+      }
+
+      loadConversations()
+    })
+
+    return () => unsubscribe()
   }, [])
 
   // Load messages for selected conversation
@@ -150,6 +166,13 @@ function Chat() {
       )
 
       if (!response.ok) {
+        if (response.status === 403) {
+          setError(
+            'AI Support Consent is required to use MindMate AI Chat. Please enable it in Profile & Privacy.'
+          )
+          return
+        }
+
         throw new Error(
           `Chat request failed with status ${response.status}.`
         )
@@ -207,6 +230,191 @@ function Chat() {
     setConversationId(null)
   }
 
+  const recentConversations = conversations || []
+
+  const renderConversationSidebar = (mobile = false) => (
+    <>
+      {mobile && (
+        <button
+          type="button"
+          className="chat-mobile-sidebar-close"
+          aria-label="Close conversations"
+          onClick={() => setIsMobileSidebarOpen(false)}
+        >
+          ×
+        </button>
+      )}
+
+      <button
+        type="button"
+        className="new-chat-button"
+        onClick={() => {
+          handleNewChat()
+          if (mobile) {
+            setIsMobileSidebarOpen(false)
+          }
+        }}
+      >
+        <span className="new-chat-icon">＋</span>
+        <span>New Chat</span>
+      </button>
+
+      <div className="recent-section">
+        <div className="recent-title-row">
+          <span className="recent-title">
+            Recent Conversations
+          </span>
+
+          <span className="recent-count">
+            {recentConversations.length}
+          </span>
+        </div>
+
+        {isLoadingConversations ? (
+          <div className="recent-empty-card">
+            <span className="loading-dot"></span>
+            <p>Loading conversations...</p>
+          </div>
+        ) : recentConversations.length === 0 ? (
+          <div className="recent-empty-card">
+            <div className="empty-chat-icon">💬</div>
+
+            <p>
+              Your recent conversations will appear here.
+            </p>
+          </div>
+        ) : (
+          <div className="conversation-list">
+            {recentConversations.map((conversation, index) => (
+              <div
+                key={conversation.conversationId}
+                className={`conversation-item ${
+                  conversationId === conversation.conversationId
+                    ? 'active'
+                    : ''
+                }`}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '8px',
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleSelectConversation(
+                      conversation.conversationId
+                    )
+
+                    if (mobile) {
+                      setIsMobileSidebarOpen(false)
+                    }
+                  }}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    flex: 1,
+                    background: 'transparent',
+                    border: 'none',
+                    color: 'inherit',
+                    padding: 0,
+                    textAlign: 'left',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <span className="conversation-icon">💬</span>
+
+                  <span className="conversation-text">
+                    Conversation {index + 1}
+                  </span>
+
+                  <span className="conversation-arrow">→</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    handleDeleteConversation(
+                      conversation.conversationId
+                    )
+                  }}
+                  aria-label={`Delete conversation ${index + 1}`}
+                  title="Delete conversation"
+                  style={{
+                    border: 'none',
+                    background: 'transparent',
+                    color: '#64748b',
+                    fontSize: '1.1rem',
+                    lineHeight: 1,
+                    cursor: 'pointer',
+                    padding: '2px 4px',
+                    opacity: 0.8,
+                  }}
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </>
+  )
+
+  const handleDeleteConversation = async (
+    conversationToDeleteId
+  ) => {
+    if (!conversationToDeleteId) return
+
+    const confirmed = window.confirm(
+      'Are you sure you want to delete this conversation?'
+    )
+
+    if (!confirmed) return
+
+    try {
+      const token = await getCurrentUserToken()
+
+      const response = await fetch(
+        `http://127.0.0.1:8000/chat/conversations/${conversationToDeleteId}`,
+        {
+          method: 'DELETE',
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      )
+
+      if (!response.ok) {
+        throw new Error(
+          `Failed to delete conversation: ${response.status}`
+        )
+      }
+
+      setConversations((previousConversations) =>
+        previousConversations.filter(
+          (conversation) =>
+            conversation.conversationId !== conversationToDeleteId
+        )
+      )
+
+      if (conversationId === conversationToDeleteId) {
+        setConversationId(null)
+        setMessages([])
+        setMessage('')
+      }
+
+      setError('')
+    } catch (requestError) {
+      console.error('Conversation delete error:', requestError)
+      setError(
+        'Unable to delete this conversation. Please try again.'
+      )
+    }
+  }
+
   return (
     <main className="chat-page">
 
@@ -237,14 +445,25 @@ function Chat() {
 
         </div>
 
-        <button
-          type="button"
-          className="chat-dashboard-button"
-          onClick={() => navigate('/dashboard')}
-        >
-          <span>←</span>
-          Dashboard
-        </button>
+        <div className="chat-header-actions">
+          <button
+            type="button"
+            className="chat-mobile-sidebar-toggle"
+            aria-label="Open conversations"
+            onClick={() => setIsMobileSidebarOpen(true)}
+          >
+            ☰ Chats
+          </button>
+
+          <button
+            type="button"
+            className="chat-dashboard-button"
+            onClick={() => navigate('/dashboard')}
+          >
+            <span>←</span>
+            Dashboard
+          </button>
+        </div>
 
       </header>
 
@@ -255,88 +474,26 @@ function Chat() {
 
       <div className="chat-layout">
 
-        {/* ========================================
-            Sidebar
-        ======================================== */}
-
         <aside className="chat-sidebar">
+          {renderConversationSidebar()}
+        </aside>
 
+        {isMobileSidebarOpen && (
           <button
             type="button"
-            className="new-chat-button"
-            onClick={handleNewChat}
-          >
-            <span className="new-chat-icon">＋</span>
-            <span>New Chat</span>
-          </button>
+            className="chat-mobile-sidebar-backdrop"
+            aria-label="Close conversations drawer"
+            onClick={() => setIsMobileSidebarOpen(false)}
+          />
+        )}
 
-          <div className="recent-section">
-
-            <div className="recent-title-row">
-              <span className="recent-title">
-                Recent Conversations
-              </span>
-
-              <span className="recent-count">
-                {conversations.length}
-              </span>
-            </div>
-
-            {isLoadingConversations ? (
-              <div className="recent-empty-card">
-                <span className="loading-dot"></span>
-                <p>Loading conversations...</p>
-              </div>
-            ) : conversations.length === 0 ? (
-              <div className="recent-empty-card">
-                <div className="empty-chat-icon">
-                  💬
-                </div>
-
-                <p>
-                  Your recent conversations will appear here.
-                </p>
-              </div>
-            ) : (
-              <div className="conversation-list">
-
-                {conversations.map(
-                  (conversation, index) => (
-                    <button
-                      key={conversation.conversationId}
-                      type="button"
-                      className={`conversation-item ${
-                        conversationId ===
-                        conversation.conversationId
-                          ? 'active'
-                          : ''
-                      }`}
-                      onClick={() =>
-                        handleSelectConversation(
-                          conversation.conversationId
-                        )
-                      }
-                    >
-                      <span className="conversation-icon">
-                        💬
-                      </span>
-
-                      <span className="conversation-text">
-                        Conversation {index + 1}
-                      </span>
-
-                      <span className="conversation-arrow">
-                        →
-                      </span>
-                    </button>
-                  )
-                )}
-
-              </div>
-            )}
-
-          </div>
-
+        <aside
+          className={`chat-mobile-sidebar ${
+            isMobileSidebarOpen ? 'open' : ''
+          }`}
+          aria-label="Recent conversations"
+        >
+          {renderConversationSidebar(true)}
         </aside>
 
 
