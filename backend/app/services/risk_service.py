@@ -5,12 +5,14 @@ HIGH_RISK_PATTERNS = [
     r"\bkill myself\b",
     r"\bsuicide\b",
     r"\bend my life\b",
+    r"\bending my life\b",
     r"\btake my own life\b",
     r"\bhurt myself\b",
     r"\bself[- ]harm\b",
     r"\bdon't want to live\b",
     r"\bdo not want to live\b",
     r"\bwant to die\b",
+    r"\bkeep myself safe\b",
 ]
 
 

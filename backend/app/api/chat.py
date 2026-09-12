@@ -34,11 +34,11 @@ router = APIRouter(
 
 
 CRISIS_RESPONSE = (
-    "I'm really sorry you're going through this. "
-    "You don't have to handle this alone. "
-    "Please reach out to someone you trust and stay with them if possible. "
-    "If you feel you may hurt yourself or are in immediate danger, "
-    "please contact your local emergency services or a crisis helpline now."
+    "I'm really sorry you're feeling this distressed. "
+    "Please stay with or contact a trusted person right now and ask for support. "
+    "For immediate mental health support in India, call Tele-MANAS at 14416 or 1800-89-14416. "
+    "If there is immediate danger, a risk of harm, or you feel unable to stay safe, "
+    "contact local emergency services or seek immediate in-person help right away."
 )
 
 
