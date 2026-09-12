@@ -15,6 +15,26 @@ def generate_recommendations(
     - user preferences
     """
 
+    intent_map = {
+        "academic_stress": "Academic stress",
+        "study_problems": "Study problems",
+        "anxiety_related_support": "Anxiety-related support",
+        "loneliness": "Loneliness",
+        "relationship_concerns": "Relationship concerns",
+        "sleep_related_concerns": "Sleep-related concerns",
+        "emotional_support": "Emotional support",
+        "self_improvement": "Self-improvement",
+        "general_conversation": "General conversation",
+    }
+
+    normalized_intent = intent_map.get(
+        (intent or "").strip().lower(),
+        intent,
+    )
+    normalized_emotion = (
+        emotion.strip().lower() if isinstance(emotion, str) else ""
+    )
+
     user_preferences = user_preferences or {}
 
     recommendations = []
@@ -137,7 +157,7 @@ def generate_recommendations(
 
     recommendations.extend(
         intent_recommendations.get(
-            intent,
+            normalized_intent,
             [
                 {
                     "title": "Take a Short Pause",
@@ -152,7 +172,7 @@ def generate_recommendations(
     )
 
     # Add emotion-aware support where appropriate.
-    if emotion in {"Stress", "Anxiety", "Fear"}:
+    if normalized_emotion in {"stress", "anxiety", "fear"}:
         recommendations.append(
             {
                 "title": "Try a Brief Relaxation Exercise",
